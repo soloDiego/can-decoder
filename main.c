@@ -37,7 +37,7 @@ int main() {
         perror("SIOCGIFINDEX returned -1");
         return EXIT_FAILURE;
     }
-    printf("socket index: %d\n", ifr.ifr_ifindex);
+    printf("interface index: %d\n", ifr.ifr_ifindex);
 
     addr.can_family = AF_CAN;
     addr.can_ifindex = ifr.ifr_ifindex;
