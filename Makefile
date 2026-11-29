@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 CC := gcc
 
 CFLAGS := -std=c17 -Wall -Wextra -g -fsanitize=address,undefined

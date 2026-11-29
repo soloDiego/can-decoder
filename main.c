@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // enables ifreq definition in <net/if.h>
 #define _DEFAULT_SOURCE
 
@@ -11,7 +12,6 @@
 #include <unistd.h>
 
 #include <linux/can.h>
-
 
 int main() {
     int sfd;
@@ -45,6 +45,34 @@ int main() {
     if (bind(sfd, (struct sockaddr *)&addr, sizeof(addr)) == -1) {
         perror("bind returned -1");
         return EXIT_FAILURE;
+    }
+
+    while(1) {
+        struct can_frame frame;
+        ssize_t nbytes;
+
+        nbytes = read(sfd, &frame, sizeof(struct can_frame));
+
+        if (nbytes < 0) {
+            perror("can raw socket read");
+            return 1;
+        }
+
+        if (nbytes < sizeof(struct can_frame)) {
+            fprintf(stderr, "read: incomplete CAN frame\n");
+            return 1;
+        }
+
+        if (frame.can_id & CAN_EFF_FLAG) {
+            printf("EFF_CAN message ID: %X, frame len: %d\n", frame.can_id & CAN_EFF_MASK, frame.len);
+        } else {
+            printf("SFF_CAN message ID: %X, frame len: %d\n", frame.can_id & CAN_SFF_MASK, frame.len);
+        }
+
+        puts("can frame data:");
+        for (int i = 0; i < frame.len; i++) {
+            printf("%02X%s", frame.data[i], i == frame.len - 1 ? "\n" : " ");
+        }
     }
 
     close(sfd);
